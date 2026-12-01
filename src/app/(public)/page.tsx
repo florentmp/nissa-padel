@@ -1,0 +1,106 @@
+import Link from "next/link";
+import { PLANS } from "@/lib/site";
+
+function CourtLines() {
+  // Tracé de terrain, lignes fines, sans effet.
+  return (
+    <svg aria-hidden viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full text-white/[0.12]" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <rect x="40" y="40" width="320" height="520" />
+      <line x1="40" y1="300" x2="360" y2="300" />
+      <line x1="200" y1="170" x2="200" y2="430" />
+      <line x1="40" y1="170" x2="360" y2="170" />
+      <line x1="40" y1="430" x2="360" y2="430" />
+    </svg>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <>
+      {/* HERO — remplacer par une photo du club : public/images/hero.jpg */}
+      <section className="on-dark relative isolate overflow-hidden bg-ink text-paper">
+        <CourtLines />
+        <div className="container-x relative flex min-h-[78svh] flex-col justify-end pb-14 pt-24 md:pb-20">
+          <p className="eyebrow mb-6 text-paper/60">Padel · Pickleball · Nice</p>
+          <h1 className="font-display text-[clamp(3.5rem,13vw,11rem)] font-bold leading-[0.85] tracking-tightest">
+            Le jeu,<br />sans détour.
+          </h1>
+          <div className="mt-10 flex flex-col gap-4 sm:flex-row md:mt-14">
+            <Link href="/reservation" className="btn btn-light">Réserver un terrain</Link>
+            <Link href="/abonnements" className="btn btn-outline-light">Voir les abonnements</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ACTIVITÉS */}
+      <section className="border-b border-line">
+        <div className="container-x grid md:grid-cols-2">
+          {[
+            { t: "Padel", d: "Réservez un terrain en quelques clics, seul ou à plusieurs." },
+            { t: "Pickleball", d: "Une autre façon de jouer, accessible dès la première séance." },
+          ].map((a, i) => (
+            <Link key={a.t} href={`/reservation?activite=${a.t.toLowerCase()}`} className={`group flex min-h-[320px] flex-col justify-between py-10 md:py-14 ${i === 0 ? "md:border-r md:border-line md:pr-12" : "border-t border-line md:border-t-0 md:pl-12"}`}>
+              <span className="eyebrow text-mute">0{i + 1}</span>
+              <div>
+                <h2 className="font-display text-6xl font-semibold tracking-tightest md:text-8xl">{a.t}</h2>
+                <p className="mt-4 max-w-sm text-mute">{a.d}</p>
+                <span className="mt-8 inline-block border-b border-ink pb-1 text-sm uppercase tracking-[0.14em] transition-all group-hover:pr-4">Réserver →</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ABONNEMENTS */}
+      <section className="py-20 md:py-32">
+        <div className="container-x">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <p className="eyebrow text-mute">Abonnements</p>
+              <h2 className="mt-4 max-w-2xl font-display text-4xl font-semibold leading-none tracking-tighter md:text-6xl">Rechargez, jouez plus.</h2>
+            </div>
+            <p className="max-w-sm text-mute">Chaque offre crédite votre compte d'un montant supérieur à votre paiement. Offres indicatives, à confirmer avec le club.</p>
+          </div>
+          <div className="mt-14 grid border-l border-t border-ink md:grid-cols-3">
+            {PLANS.map((p) => (
+              <div key={p.name} className="flex flex-col border-b border-r border-ink p-8 md:p-10">
+                <p className="eyebrow">{p.name}</p>
+                <p className="mt-10 font-display text-6xl font-semibold tracking-tightest">{p.pay} €</p>
+                <p className="mt-2 text-mute">Crédit de <span className="font-semibold text-ink">{p.credit} €</span></p>
+                <p className="mt-1 text-sm text-mute">+{p.credit - p.pay} € offerts</p>
+              </div>
+            ))}
+          </div>
+          <Link href="/abonnements" className="btn btn-dark mt-10">Découvrir les offres</Link>
+        </div>
+      </section>
+
+      {/* ÉVÉNEMENTS + COACHING */}
+      <section className="on-dark bg-ink text-paper">
+        <div className="container-x grid md:grid-cols-2">
+          <Link href="/evenements" className="group border-b border-white/15 py-14 md:border-b-0 md:border-r md:py-24 md:pr-12">
+            <p className="eyebrow text-paper/50">Compétition</p>
+            <h2 className="mt-4 font-display text-5xl font-semibold tracking-tightest md:text-7xl">Événements<br />& tournois</h2>
+            <span className="mt-8 inline-block border-b border-paper pb-1 text-sm uppercase tracking-[0.14em] transition-all group-hover:pr-4">Voir le calendrier →</span>
+          </Link>
+          <Link href="/coaching" className="group py-14 md:py-24 md:pl-12">
+            <p className="eyebrow text-paper/50">Progression</p>
+            <h2 className="mt-4 font-display text-5xl font-semibold tracking-tightest md:text-7xl">Coaching</h2>
+            <span className="mt-8 inline-block border-b border-paper pb-1 text-sm uppercase tracking-[0.14em] transition-all group-hover:pr-4">Rencontrer les coachs →</span>
+          </Link>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-20 md:py-32">
+        <div className="container-x text-center">
+          <h2 className="mx-auto max-w-3xl font-display text-5xl font-semibold leading-[0.95] tracking-tightest md:text-8xl">Votre terrain vous attend.</h2>
+          <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+            <Link href="/reservation" className="btn btn-dark">Réserver</Link>
+            <Link href="/inscription" className="btn btn-outline">Créer un compte</Link>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
