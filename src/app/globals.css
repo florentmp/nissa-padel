@@ -24,6 +24,10 @@
   .label { @apply mb-2 block text-xs font-medium uppercase tracking-[0.16em]; }
 }
 
+/* Cadrage des images : point focal distinct mobile / ordinateur (défini dans l'administration) */
+.focal { object-position: var(--pos-m, 50% 50%); }
+@media (min-width: 768px) { .focal { object-position: var(--pos-d, 50% 50%); } }
+
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

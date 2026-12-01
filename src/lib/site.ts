@@ -37,6 +37,7 @@ export const ADMIN_NAV = [
   { href: "/admin/remboursements", label: "Remboursements" },
   { href: "/admin/coachs", label: "Coachs" },
   { href: "/admin/actualites", label: "Actualités" },
+  { href: "/admin/medias", label: "Médias" },
   { href: "/admin/horaires", label: "Horaires" },
   { href: "/admin/tarifs", label: "Tarifs" },
   { href: "/admin/administrateurs", label: "Administrateurs" },

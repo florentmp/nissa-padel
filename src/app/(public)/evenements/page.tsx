@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import { StubPage } from "@/components/ui/stub-page";
+import { PublicPage } from "@/components/media/public-page";
 
 export const metadata: Metadata = { title: "Événements et tournois" };
 
 export default function Page() {
-  return (
-    <div className="container-x">
-      <StubPage eyebrow="Événements" title="Événements et tournois" description="Calendrier, inscriptions et listes d'attente." />
-    </div>
-  );
+  return <PublicPage eyebrow="Événements" title="Événements et tournois" description="Calendrier, inscriptions et listes d'attente." heroSlot="events.hero" galleries={[{ name: "evenements", title: "En images" }]} />;
 }

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { PLANS } from "@/lib/site";
+import { getSlot } from "@/lib/media";
+import { SlotImage } from "@/components/media/slot-image";
 
 function CourtLines() {
   // Tracé de terrain (proportions 10 x 20), traits fins constants, sans déformation.
@@ -15,12 +17,20 @@ function CourtLines() {
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [hero, padel, pickle] = await Promise.all([getSlot("home.hero"), getSlot("home.padel"), getSlot("home.pickleball")]);
   return (
     <>
       {/* HERO — remplacer par une photo du club : public/images/hero.jpg */}
       <section className="on-dark relative isolate overflow-hidden bg-ink text-paper">
-        <CourtLines />
+        {hero ? (
+          <>
+            <SlotImage slot={hero} priority />
+            <div aria-hidden className="absolute inset-0 bg-ink/50" />
+          </>
+        ) : (
+          <CourtLines />
+        )}
         <div className="container-x relative flex min-h-[78svh] flex-col justify-end pb-14 pt-24 md:pb-20">
           <p className="eyebrow mb-6 text-paper/60">Padel · Pickleball · Nice</p>
           <h1 className="font-display text-[clamp(3.5rem,13vw,11rem)] font-bold leading-[0.85] tracking-tightest">
@@ -37,11 +47,16 @@ export default function HomePage() {
       <section className="border-b border-line">
         <div className="container-x grid md:grid-cols-2">
           {[
-            { t: "Padel", d: "Réservez un terrain en quelques clics, seul ou à plusieurs." },
-            { t: "Pickleball", d: "Une autre façon de jouer, accessible dès la première séance." },
+            { t: "Padel", d: "Réservez un terrain en quelques clics, seul ou à plusieurs.", img: padel },
+            { t: "Pickleball", d: "Une autre façon de jouer, accessible dès la première séance.", img: pickle },
           ].map((a, i) => (
             <Link key={a.t} href={`/reservation?activite=${a.t.toLowerCase()}`} className={`group flex min-h-[320px] flex-col justify-between py-10 md:py-14 ${i === 0 ? "md:border-r md:border-line md:pr-12" : "border-t border-line md:border-t-0 md:pl-12"}`}>
               <span className="eyebrow text-mute">0{i + 1}</span>
+              {a.img && (
+                <div className="relative my-8 aspect-[4/3] overflow-hidden bg-smoke">
+                  <SlotImage slot={a.img} sizes="(min-width:768px) 50vw, 100vw" />
+                </div>
+              )}
               <div>
                 <h2 className="font-display text-6xl font-semibold tracking-tightest md:text-8xl">{a.t}</h2>
                 <p className="mt-4 max-w-sm text-mute">{a.d}</p>

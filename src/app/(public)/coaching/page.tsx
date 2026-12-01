@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import { StubPage } from "@/components/ui/stub-page";
+import { PublicPage } from "@/components/media/public-page";
 
 export const metadata: Metadata = { title: "Coaching" };
 
 export default function Page() {
-  return (
-    <div className="container-x">
-      <StubPage eyebrow="Coaching" title="Coaching" description="Les coachs du club et la prise de cours." />
-    </div>
-  );
+  return <PublicPage eyebrow="Coaching" title="Coaching" description="Les coachs du club et la prise de cours." heroSlot="coaching.hero" galleries={[{ name: "coaching", title: "Coaching" }]} />;
 }

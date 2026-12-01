@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import { StubPage } from "@/components/ui/stub-page";
+import { PublicPage } from "@/components/media/public-page";
 
 export const metadata: Metadata = { title: "Actualités" };
 
 export default function Page() {
-  return (
-    <div className="container-x">
-      <StubPage eyebrow="Actualités" title="Actualités" description="Les nouvelles du club." />
-    </div>
-  );
+  return <PublicPage eyebrow="Actualités" title="Actualités" description="Les nouvelles du club." heroSlot="news.hero" galleries={[{ name: "actualites", title: "En images" }]} />;
 }
