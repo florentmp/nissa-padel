@@ -1,7 +1,7 @@
-export function PageHeader({ title, description }: { title: string; description?: string }) {
+export function PageHeader({ title, description, eyebrow = "Administration" }: { title: string; description?: string; eyebrow?: string }) {
   return (
     <header className="mb-10 border-b border-line pb-8">
-      <p className="eyebrow text-mute">Administration</p>
+      <p className="eyebrow text-mute">{eyebrow}</p>
       <h1 className="mt-3 font-display text-4xl font-semibold leading-none tracking-tighter md:text-5xl">{title}</h1>
       {description && <p className="mt-4 max-w-2xl text-mute">{description}</p>}
     </header>
