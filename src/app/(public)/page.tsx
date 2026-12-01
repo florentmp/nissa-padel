@@ -2,14 +2,15 @@ import Link from "next/link";
 import { PLANS } from "@/lib/site";
 
 function CourtLines() {
-  // Tracé de terrain, lignes fines, sans effet.
+  // Tracé de terrain (proportions 10 x 20), traits fins constants, sans déformation.
+  const common = { vectorEffect: "non-scaling-stroke" as const };
   return (
-    <svg aria-hidden viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full text-white/[0.12]" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <rect x="40" y="40" width="320" height="520" />
-      <line x1="40" y1="300" x2="360" y2="300" />
-      <line x1="200" y1="170" x2="200" y2="430" />
-      <line x1="40" y1="170" x2="360" y2="170" />
-      <line x1="40" y1="430" x2="360" y2="430" />
+    <svg aria-hidden viewBox="0 0 100 200" preserveAspectRatio="xMidYMid meet" className="absolute inset-y-6 right-[6%] hidden h-[calc(100%-3rem)] w-auto text-white/25 md:block" fill="none" stroke="currentColor" strokeWidth="1">
+      <rect x="2" y="2" width="96" height="196" {...common} />
+      <line x1="2" y1="100" x2="98" y2="100" {...common} />
+      <line x1="2" y1="45" x2="98" y2="45" {...common} />
+      <line x1="2" y1="155" x2="98" y2="155" {...common} />
+      <line x1="50" y1="45" x2="50" y2="155" {...common} />
     </svg>
   );
 }
