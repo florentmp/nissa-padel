@@ -23,7 +23,7 @@ export default async function GalleriesPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PageHeader title="Galeries" description="Chaque galerie s'affiche automatiquement sur la page publique indiquée. Ajoutez des photos publiées et réordonnez-les." />
+      <PageHeader title="Galeries" description="Chaque galerie s'affiche sur la page publique indiquée. Tant qu'elle est vide, toutes les photos publiées de la catégorie s'affichent automatiquement ; dès que vous y ajoutez des photos, seule votre sélection s'affiche, dans l'ordre choisi." />
       <MediaTabs current="/admin/medias/galeries" />
       <Flash ok={sp.ok} erreur={sp.erreur} />
       <div className="space-y-10">
