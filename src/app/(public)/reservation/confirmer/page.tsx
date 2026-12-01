@@ -5,7 +5,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { euros } from "@/lib/admin";
 import { fmtDate, fmtTime, parseRange } from "@/lib/time";
-import { bookWithCredits } from "../actions";
+import { bookWithCredits, payBookingWithCard } from "../actions";
+import { isStripeConfigured } from "@/lib/stripe";
 
 export const metadata: Metadata = { title: "Confirmer la réservation", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -42,6 +43,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
     if (taken) problem = "Ce créneau vient d'être réservé par quelqu'un d'autre.";
   }
   const enough = rule ? balance >= rule.price_cents : false;
+  const card = isStripeConfigured();
 
   return (
     <div className="container-x py-12 md:py-20">
@@ -60,30 +62,38 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
             <div className="flex justify-between gap-6 border-b border-ink py-5"><dt className="eyebrow">Prix</dt><dd className="font-display text-3xl font-semibold tracking-tighter">{euros(rule!.price_cents)}</dd></div>
           </dl>
 
-          <form action={bookWithCredits} className="space-y-6">
-            <input type="hidden" name="terrain" value={p.data.terrain} />
-            <input type="hidden" name="debut" value={p.data.debut} />
-            <input type="hidden" name="duree" value={p.data.duree} />
-            <fieldset>
-              <legend className="label">Autres joueurs (facultatif)</legend>
-              <div className="space-y-3">
-                {[1, 2, 3].map((n) => <input key={n} name="player" maxLength={100} placeholder={`Joueur ${n + 1}`} aria-label={`Joueur ${n + 1}`} className="field" />)}
+          <div className="space-y-6">
+            <form id="resa" action={bookWithCredits} className="space-y-6">
+              <input type="hidden" name="terrain" value={p.data.terrain} />
+              <input type="hidden" name="debut" value={p.data.debut} />
+              <input type="hidden" name="duree" value={p.data.duree} />
+              <fieldset>
+                <legend className="label">Autres joueurs (facultatif)</legend>
+                <div className="space-y-3">
+                  {[1, 2, 3].map((n) => <input key={n} name="player" maxLength={100} placeholder={`Joueur ${n + 1}`} aria-label={`Joueur ${n + 1}`} className="field" />)}
+                </div>
+              </fieldset>
+              <div className="border border-ink p-5">
+                <p className="eyebrow">Paiement avec vos crédits</p>
+                <p className="mt-2">Solde : <span className="font-semibold">{euros(balance)}</span></p>
+                {enough ? (
+                  <button className="btn btn-dark mt-5 w-full">Payer {euros(rule!.price_cents)} avec mes crédits</button>
+                ) : (
+                  <>
+                    <p className="mt-3 text-sm">Crédits insuffisants pour cette réservation.</p>
+                    <Link href="/abonnements" className="btn btn-outline mt-5 w-full">Voir les abonnements</Link>
+                  </>
+                )}
               </div>
-            </fieldset>
-            <div className="border border-ink p-5">
-              <p className="eyebrow">Paiement avec vos crédits</p>
-              <p className="mt-2">Solde : <span className="font-semibold">{euros(balance)}</span></p>
-              {enough ? (
-                <button className="btn btn-dark mt-5 w-full">Payer {euros(rule!.price_cents)} et confirmer</button>
-              ) : (
-                <>
-                  <p className="mt-3 text-sm">Crédits insuffisants pour cette réservation.</p>
-                  <Link href="/abonnements" className="btn btn-outline mt-5 w-full">Voir les abonnements</Link>
-                </>
+              {card && (
+                <div className="border border-ink p-5">
+                  <p className="eyebrow">Paiement par carte bancaire</p>
+                  <p className="mt-2 text-sm text-mute">Le créneau est réservé pour vous le temps du paiement. Les joueurs saisis ci-dessus sont conservés.</p>
+                  <button formAction={payBookingWithCard} className="btn btn-outline mt-5 w-full">Payer {euros(rule!.price_cents)} par carte</button>
+                </div>
               )}
-              <p className="mt-4 text-xs text-mute">Le paiement par carte bancaire n'est pas encore disponible.</p>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       )}
     </div>
