@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { ACCEPTED, BUCKET, CATEGORIES, MAX_BYTES, MIN_WIDTH } from "@/lib/media-constants";
+import { ACCEPTED, BUCKET, CATEGORIES, MAX_BYTES, MIN_WIDTH, RECOMMENDED_WIDTH } from "@/lib/media-constants";
 import { registerAsset } from "./actions";
 
 const mb = (n: number) => (n / 1024 / 1024).toFixed(1).replace(".", ",") + " Mo";
@@ -14,11 +14,12 @@ export function useImagePick() {
   const [preview, setPreview] = useState<string | null>(null);
   const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   function pick(f: File | undefined) {
-    setFile(null); setPreview(null); setDims(null); setError(null);
+    setFile(null); setPreview(null); setDims(null); setError(null); setWarning(null);
     if (!f) return;
     if (!ACCEPTED[f.type]) return setError("Format refusé : JPEG, PNG, WebP ou AVIF uniquement.");
     if (f.size > MAX_BYTES) return setError(`Fichier trop lourd (${mb(f.size)}) : 10 Mo maximum.`);
@@ -26,12 +27,13 @@ export function useImagePick() {
     const img = new Image();
     img.onload = () => {
       if (img.naturalWidth < MIN_WIDTH) { URL.revokeObjectURL(url); return setError(`Image trop petite (${img.naturalWidth} px de large) : ${MIN_WIDTH} px minimum.`); }
+      if (img.naturalWidth < RECOMMENDED_WIDTH) setWarning(`Basse résolution (${img.naturalWidth} px de large) : convient à une galerie, mais sera floue en grande image principale (${RECOMMENDED_WIDTH} px recommandés).`);
       setFile(f); setPreview(url); setDims({ w: img.naturalWidth, h: img.naturalHeight });
     };
     img.onerror = () => { URL.revokeObjectURL(url); setError("Impossible de lire cette image."); };
     img.src = url;
   }
-  return { file, preview, dims, error, pick };
+  return { file, preview, dims, error, warning, pick };
 }
 
 export function newPath(category: string, file: File) {
@@ -46,7 +48,7 @@ export async function uploadToStorage(path: string, file: File) {
 export function UploadForm() {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
-  const { file, preview, dims, error, pick } = useImagePick();
+  const { file, preview, dims, error, warning, pick } = useImagePick();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -93,6 +95,7 @@ export function UploadForm() {
           </div>
         </div>
         {file && dims && <p className="mt-3 text-sm text-mute">{file.name} — {dims.w} × {dims.h} px — {mb(file.size)}</p>}
+        {warning && <p role="status" className="mt-3 border border-ink p-3 text-sm">{warning}</p>}
       </div>
 
       <div className="space-y-5">

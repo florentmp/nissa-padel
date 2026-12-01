@@ -1,6 +1,7 @@
 export const BUCKET = "media";
 export const MAX_BYTES = 10 * 1024 * 1024;
-export const MIN_WIDTH = 800;
+export const MIN_WIDTH = 300; // refus en dessous
+export const RECOMMENDED_WIDTH = 1200; // avertissement en dessous (inadapté à une grande image principale)
 export const ACCEPTED: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
 
 export const CATEGORIES = [
