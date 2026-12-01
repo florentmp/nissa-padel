@@ -54,6 +54,8 @@ export const BOOKING_ERRORS: Record<string, string> = {
   delai_depasse: "Le délai d'annulation est dépassé.",
   annulation_impossible: "Cette réservation ne peut plus être annulée.",
   reservation_introuvable: "Réservation introuvable.",
+  coach_introuvable: "Ce coach n'est pas disponible.",
+  coach_sans_tarif: "Le tarif de ce coach n'est pas renseigné.",
 };
 export const frError = (msg: string | undefined, fallback = "Une erreur est survenue.") =>
   Object.entries(BOOKING_ERRORS).find(([k]) => msg?.includes(k))?.[1] ?? fallback;

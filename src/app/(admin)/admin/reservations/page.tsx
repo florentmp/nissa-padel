@@ -14,12 +14,12 @@ const STATUS: Record<string, string> = { pending: "En attente", confirmed: "Conf
 export default async function AdminBookings({ searchParams }: { searchParams: Promise<{ ok?: string; erreur?: string }> }) {
   const sp = await searchParams;
   const db = await createClient();
-  const { data } = await db.from("bookings").select("id,during,status,price_cents,payment_method,activity,court:courts(name),user:profiles(full_name,email)").order("during", { ascending: false }).limit(200);
+  const { data } = await db.from("bookings").select("id,during,status,price_cents,payment_method,activity,court:courts(name),coach:coaches(display_name),user:profiles(full_name,email)").order("during", { ascending: false }).limit(200);
   const now = new Date();
   const rows = (data ?? []).flatMap((b: any) => {
     const r = parseRange(b.during);
     const one = (x: any) => (Array.isArray(x) ? x[0] : x);
-    return r ? [{ ...b, a: r[0], z: r[1], court: one(b.court), user: one(b.user) }] : [];
+    return r ? [{ ...b, a: r[0], z: r[1], court: one(b.court), coach: one(b.coach), user: one(b.user) }] : [];
   });
 
   return (
@@ -32,7 +32,7 @@ export default async function AdminBookings({ searchParams }: { searchParams: Pr
             <li key={b.id} className="flex flex-wrap items-center justify-between gap-4 border-b border-line py-4">
               <div>
                 <p className="font-medium capitalize">{fmtDate(b.a)} · {fmtTime(b.a)} – {fmtTime(b.z)}</p>
-                <p className="text-sm text-mute"><span className="capitalize">{b.activity}</span> · {b.court?.name} · {b.user?.full_name || b.user?.email || "—"} · {euros(b.price_cents)} · {STATUS[b.status]}</p>
+                <p className="text-sm text-mute"><span className="capitalize">{b.activity}</span> · {b.court?.name}{b.coach ? ` · cours avec ${b.coach.display_name}` : ""} · {b.user?.full_name || b.user?.email || "—"} · {euros(b.price_cents)} · {STATUS[b.status]}</p>
               </div>
               {["pending", "confirmed"].includes(b.status) && b.z > now && (
                 <form action={cancelAsStaff}><input type="hidden" name="id" value={b.id} /><ConfirmButton message="Annuler cette réservation ?" className="btn btn-outline !py-3">Annuler</ConfirmButton></form>
